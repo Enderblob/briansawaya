@@ -65,6 +65,9 @@ li{background:var(--row);border-radius:20px;padding:12px;display:grid;grid-templ
 #where li{all:unset;display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;padding:8px 0;align-items:baseline;font-size:18px}
 #where b{font-weight:800}#where .past{opacity:.6}
 #where em{font-style:normal;background:var(--hot);color:var(--onhot);border-radius:99px;padding:2px 10px;margin-left:8px;font-size:15px;font-weight:700}
+#filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#filter button{border:2px solid var(--line);border-radius:99px;background:none;padding:0 14px;font-weight:700}
+#filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .main{display:grid}
 .when{justify-self:start;border:0;background:none;padding:0 6px;min-height:32px;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px}
 .when.set{color:var(--ink);font-weight:700;text-decoration:none}
@@ -156,6 +159,7 @@ window.claude={use:async n=>n==='db'?(code?db:null):n==='dictation'?speech():nul
 <p id="hint" aria-live="polite">Tap the circle when it’s done. Tap the name to change who’s on it, when and where.</p>
 <p id="empty">Loading the list…</p>
 <section id="where"><h2>Who’s where</h2><ol></ol><p>Set a time on a task and it shows up here.</p></section>
+<div id="filter" role="group" aria-label="Show tasks for"></div>
 <ul id="list"></ul>
 <button id="clear" hidden>Clear finished tasks</button>
 </main>
@@ -169,6 +173,9 @@ hint.textContent=HELP;
 let db=null, dict=null, tasks=new Map(), items=new Map(), drafts={}, loaded=false, open=null, names=new Set(), toastT;
 const rows=new Map(), queue=new Map();
 
+let show='';try{show=localStorage.familyShow||''}catch{}
+const NONE='?none';
+const fits=t=>!show||(show===NONE?!who(t).length:who(t).includes(show));
 const sorted=()=>[...tasks.values()].sort((a,b)=>(a.order||0)-(b.order||0));
 const who=t=>Array.isArray(t.who)?t.who.map(String):[];
 const color=n=>COL[[...names].indexOf(n)%COL.length]||COL[0];
@@ -206,7 +213,7 @@ function dropItems(xs){xs.forEach(x=>{items.delete(x.id);send('i/'+x.id,()=>db.d
 function add(text){
   text=text.trim().replace(/[.。]+$/,'');if(!text)return false;if(!ready())return false;
   text=text[0].toUpperCase()+text.slice(1);
-  put({id:crypto.randomUUID(),title:text.slice(0,200),who:[],done:false,order:Math.max(0,...sorted().map(t=>t.order||0))+1});
+  put({id:crypto.randomUUID(),title:text.slice(0,200),who:show&&show!==NONE?[show]:[],done:false,order:Math.max(0,...sorted().map(t=>t.order||0))+1});
   return text;
 }
 function remove(ts,msg){
@@ -250,9 +257,11 @@ function make(id){
   return {li,tick,title,w,panel,chips,when,lines,fields,itemEls:new Map()};
 }
 function render(){
-  const ts=sorted(),n=ts.filter(t=>t.done).length;
-  ts.forEach(t=>who(t).forEach(x=>names.add(x)));
-  for(const [id,r] of rows)if(!tasks.has(id)){r.li.remove();rows.delete(id)}
+  const all=sorted();all.forEach(t=>who(t).forEach(x=>names.add(x)));
+  filters(all);
+  // Keep the task being edited on screen even if it no longer matches
+  const ts=all.filter(t=>fits(t)||t.id===open),n=ts.filter(t=>t.done).length,seen=new Set(ts.map(t=>t.id));
+  for(const [id,r] of rows)if(!seen.has(id)){r.li.remove();rows.delete(id)}
   ts.forEach((t,i)=>{
     let r=rows.get(t.id);if(!r)rows.set(t.id,r=make(t.id));
     if(list.children[i]!==r.li)list.insertBefore(r.li,list.children[i]||null);
@@ -289,7 +298,18 @@ function render(){
   $('bar').innerHTML=ts.map((t,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
   $('count').textContent=ts.length?(n===ts.length?'All done!':`${n} of ${ts.length} done`):'';
   $('clear').hidden=!n;
-  if(loaded){$('empty').hidden=!!ts.length;$('empty').textContent='Nothing on the list. Add the first thing above.'}
+  if(loaded){$('empty').hidden=!!ts.length;$('empty').textContent=!all.length?'Nothing on the list. Add the first thing above.':show===NONE?'Every task is taken.':'Nothing here for '+show+'.'}
+}
+function filters(all){
+  const box=$('filter'),left=f=>all.filter(t=>!t.done&&f(t)).length;
+  const people=[...names];if(show&&show!==NONE&&!names.has(show))people.push(show);
+  const opts=[['','Everyone',left(()=>true)],...people.map(x=>[x,x,left(t=>who(t).includes(x))]),[NONE,'Not taken',left(t=>!who(t).length)]];
+  opts.forEach(([v,lab,c],i)=>{
+    let b=box.children[i];if(!b){b=el('button');b.type='button';box.append(b)}
+    b.textContent=lab+' '+c;b.setAttribute('aria-pressed',show===v);b.setAttribute('aria-label',lab+', '+c+' left to do');
+    b.onclick=()=>{show=v;open=null;try{localStorage.familyShow=v}catch{}render()};
+  });
+  while(box.children.length>opts.length)box.lastChild.remove();
 }
 function where(){
   const d=new Date(),now=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
@@ -310,7 +330,7 @@ function take(snap){
   if(!snap.docs.length&&snap.metadata?.fromCache)return;
   loaded=true;tasks=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));render();
 }
-$('clear').onclick=()=>remove(sorted().filter(t=>t.done),'Finished tasks cleared.');
+$('clear').onclick=()=>remove(sorted().filter(t=>t.done&&fits(t)),'Finished tasks cleared.');
 $('add').onsubmit=e=>{e.preventDefault();if(add(box.value)){box.value='';keep()}};
 // Let go of a button after a mouse click so space is free for talking
 document.addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
