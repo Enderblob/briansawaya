@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family list today</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffd02e">
+<meta name="apple-mobile-web-app-title" content="Family list">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="claude:search" content="A shared family to-do list for today. A timeline at the top shows who is where at what time. Each row is a chore or errand with a big tick circle, the names of whoever is doing it, its time and place, and a small list of things to get or steps. People tick things off, put their name on a task, and add new ones by typing or by holding space and speaking; changes appear live for everyone. Bright yellow page with large rows. Also known as a chore chart, family checklist or errand board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#2a2208);--ink:light-dark(#231a05,#fff3cc);--row:light-dark(#fff,#3b3110);--soft:light-dark(#6b5a26,#d6c68f);--line:light-dark(#231a05,#8d7b3d);--hot:light-dark(#d02c12,#ff8066);--onhot:light-dark(#fff,#2a0b04)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:clamp(20px,4vw,44px) 16px 110px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:4px 20px}
+h1{margin:0;font-size:clamp(34px,7vw,52px);font-weight:800;line-height:1.05}
+#count{font-size:20px;font-weight:700;margin:0}
+#bar{display:flex;gap:6px;margin:16px 0 20px;height:14px}
+#bar i{flex:1;border:2px solid var(--line);border-radius:7px}
+#bar i.on{background:var(--hot);border-color:var(--hot)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.6}
+input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}input::-webkit-date-and-time-value{text-align:left}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#add{display:flex;gap:8px}
+#new{flex:1;height:56px;padding:0 16px;border:2px solid var(--line);border-radius:16px;background:var(--row);font-size:18px}
+::placeholder{color:var(--soft);opacity:1}
+#add button{border:0;border-radius:16px;height:56px;padding:0 20px;font-weight:700;background:var(--ink);color:var(--bg)}
+#add #mic{background:var(--hot);color:var(--onhot);width:56px;padding:0;display:grid;place-items:center}
+#mic svg{width:26px}
+#hint{margin:8px 2px 20px;min-height:25px}
+.live #hint{color:var(--hot);font-weight:700}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--row);border-radius:20px;padding:12px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.tick{width:52px;height:52px;border-radius:50%;border:3px solid var(--line);background:none;padding:0;display:grid;place-items:center}
+.tick svg{width:28px;opacity:0}
+.done .tick{background:var(--hot);border-color:var(--hot);color:var(--onhot)}.done .tick svg{opacity:1}
+.title{width:100%;border:0;background:none;resize:none;overflow:hidden;padding:8px 6px;font-size:22px;font-weight:700;line-height:1.25;border-radius:8px;display:block}
+.done .title{text-decoration:line-through;color:var(--soft)}
+.who{border:0;background:none;padding:4px;display:flex;flex-wrap:wrap;gap:6px;justify-content:end;align-items:center;max-width:300px}
+.none{border:2px dashed var(--line);border-radius:99px;padding:6px 16px}
+.pill{background:var(--c);color:#231a05;border-radius:99px;padding:7px 16px;font-weight:700;overflow-wrap:anywhere}
+.panel{grid-column:1/-1;border-top:2px solid var(--bg);margin-top:8px;padding-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:contents}
+.chip{border:2px solid var(--line);background:none;border-radius:99px;padding:0 16px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#231a05}
+.panel form{display:flex;gap:6px;flex:1 1 220px}
+.panel input{flex:1;width:100%;height:44px;border:2px solid var(--line);border-radius:12px;background:none;padding:0 12px}
+.plain{border:0;border-radius:12px;padding:0 14px;background:var(--ink);color:var(--row);font-weight:700}
+.del,#clear{border:0;background:none;color:var(--hot);font-weight:700;padding:0 10px}
+#clear{color:var(--ink);text-decoration:underline;margin-top:12px}
+#empty{font-size:20px;padding:28px 4px;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 18px;display:flex;gap:14px;align-items:center;min-height:52px;z-index:2}
+#toast button{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline}
+#where{background:var(--ink);color:var(--bg);border-radius:20px;padding:16px 18px;margin:0 0 20px}
+#where h2{margin:0 0 6px;font-size:22px;line-height:1.2}#where p{margin:0}
+#where ol{list-style:none;margin:0;padding:0}
+#where li{all:unset;display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;padding:8px 0;align-items:baseline;font-size:18px}
+#where b{font-weight:800}#where .past{opacity:.6}
+#where em{font-style:normal;background:var(--hot);color:var(--onhot);border-radius:99px;padding:2px 10px;margin-left:8px;font-size:15px;font-weight:700}
+.main{display:grid}
+.when{justify-self:start;border:0;background:none;padding:0 6px;min-height:32px;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px}
+.when.set{color:var(--ink);font-weight:700;text-decoration:none}
+.items{grid-column:2/-1;display:grid;gap:2px}
+.item{display:flex;align-items:center;gap:8px}
+.item .box{flex:none;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
+.box span{width:26px;height:26px;border:2.5px solid var(--line);border-radius:7px;display:grid;place-items:center}
+.box svg{width:18px;opacity:0}.got .box span{background:var(--hot);border-color:var(--hot);color:var(--onhot)}.got svg{opacity:1}
+.item p{margin:0;flex:1;font-size:18px;overflow-wrap:anywhere}.got p{text-decoration:line-through;color:var(--soft)}
+.item .x{flex:none;width:44px;border:0;background:none;font-size:22px;color:var(--soft)}
+.more{display:flex;gap:8px}
+.more input{flex:1;height:44px;border:0;border-bottom:2px solid var(--bg);background:none;padding:0 6px}
+.more button{border:0;background:none;font-weight:700;padding:0 12px}
+.panel label{display:grid;gap:2px;flex:1 1 130px;font-size:15px}.panel label:last-of-type{flex-grow:2}
+.panel .set3{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+@media(max-width:560px){li{grid-template-columns:52px minmax(0,1fr)}.who{grid-column:2;justify-content:start;max-width:none}.items{grid-column:1/-1}.when{min-height:44px}.panel form{flex-basis:100%}.who{padding:0 4px;min-height:48px}.pill,.none{padding:8px 18px}.item p{font-size:19px}.del{min-height:48px}main{padding-bottom:140px}#where li{grid-template-columns:1fr}#add button{padding:0 16px}}
+</style>
+</head>
+<body>
+<script>
+// Live shared store (Firebase Realtime Database over REST). The list's secret code comes from the link's #part.
+{
+const ROOT='https://family-list-4e604-default-rtdb.firebaseio.com/lists/';
+let code=location.hash.slice(1).replace(/[^A-Za-z0-9]/g,'');
+try{if(code)localStorage.familyCode=code;else code=localStorage.familyCode||''}catch{}
+const url=p=>ROOT+code+p+'.json';
+let tree={},have=false,es=null,last=0;const subs=[];
+const docs=c=>Object.entries(tree[c]||{}).map(([id,d])=>({id,data:()=>d}));
+const tell=c=>subs.forEach(s=>{if(!c||s.c===c)s.f({docs:docs(s.c),metadata:{fromCache:false}})});
+function apply(path,data,merge){
+  const k=path.split('/').filter(Boolean);
+  if(merge){for(const x in data||{})apply(path+'/'+x,data[x]);return}
+  if(!k.length){tree=data||{};return}
+  let o=tree;for(const x of k.slice(0,-1))o=o[x]=o[x]&&typeof o[x]==='object'?o[x]:{};
+  if(data===null)delete o[k.at(-1)];else o[k.at(-1)]=data;
+}
+function connect(){
+  es?.close();es=new EventSource(url(''));last=Date.now();
+  const on=m=>e=>{last=Date.now();const {path,data}=JSON.parse(e.data);apply(path==='/'?'':path,data,m);have=true;tell(path==='/'?'':path.split('/')[1])};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  es.addEventListener('keep-alive',()=>last=Date.now());
+  es.addEventListener('cancel',()=>{es.close();subs.forEach(s=>s.e?.(new Error('cancelled')))});
+}
+// Phones drop the connection in the background: reconnect on return, or if it goes quiet
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&subs.length)connect()});
+addEventListener('online',()=>subs.length&&connect());
+addEventListener('pageshow',e=>e.persisted&&subs.length&&connect());
+setInterval(()=>{if(subs.length&&document.visibilityState==='visible'&&(es.readyState===2||Date.now()-last>75000))connect()},5000);
+async function call(method,p,body){
+  const x=await fetch(url('/'+p),{method,keepalive:true,body:body&&JSON.stringify(body)});
+  if(!x.ok)throw new Error(method+' '+x.status);return x.json();
+}
+const db={
+  doc:p=>({set:d=>call('PUT',p,d),update:d=>call('PATCH',p,d),delete:()=>call('DELETE',p)}),
+  collection:c=>({
+    get:async()=>{tree[c]=await call('GET',c)||{};return {docs:docs(c),metadata:{fromCache:false}}},
+    onSnapshot(f,e){subs.push({c,f,e});if(!es)connect();else if(have)f({docs:docs(c),metadata:{fromCache:false}})}
+  })
+};
+// Speech from the browser itself (Safari and Chrome)
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function speech(){
+  if(!SR)return null;
+  const h={p:[],f:[],s:[]},emit=(k,v)=>h[k].forEach(f=>f(v));let rec=null,why='stopped',done=null,tail='';
+  return {
+    onPartial:f=>h.p.push(f),onFinal:f=>h.f.push(f),onState:f=>h.s.push(f),
+    start:()=>new Promise((ok,no)=>{
+      rec=new SR();rec.lang=navigator.language||'en-US';rec.interimResults=true;rec.continuous=false;why='stopped';tail='';let up=false;
+      rec.onstart=()=>{up=true;emit('s',{state:'listening'});ok()};
+      rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){tail='';emit('f',{text:t})}else part+=t}tail=part;emit('p',{text:part})};
+      rec.onerror=e=>{why=/not-allowed|service/.test(e.error)?'not_granted':e.error==='no-speech'||e.error==='aborted'?'dismissed':'upstream_error';no({code:why})};
+      rec.onend=()=>{if(tail)emit('f',{text:tail});tail='';if(!up)no({code:why});emit('s',{state:'idle',reason:why});done?.()};
+      emit('s',{state:'starting'});try{rec.start()}catch(e){emit('s',{state:'idle'});no({code:'upstream_error'})}
+    }),
+    stop:()=>new Promise(k=>{done=k;emit('s',{state:'finishing'});rec?.stop()})
+  };
+}
+window.claude={use:async n=>n==='db'?(code?db:null):n==='dictation'?speech():null};
+}
+</script>
+<main>
+<header><h1 id="day">Today</h1><p id="count" aria-live="polite"></p></header>
+<div id="bar" aria-hidden="true"></div>
+<form id="add">
+<input id="new" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="200" aria-label="New task" placeholder="Add something to do">
+<button type="button" id="mic" aria-label="Speak a new task" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3"/></svg></button>
+<button>Add</button>
+</form>
+<p id="hint" aria-live="polite">Tap the circle when it’s done. Tap the name to change who’s on it, when and where.</p>
+<p id="empty">Loading the list…</p>
+<section id="where"><h2>Who’s where</h2><ol></ol><p>Set a time on a task and it shows up here.</p></section>
+<ul id="list"></ul>
+<button id="clear" hidden>Clear finished tasks</button>
+</main>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i), list=$('list'), box=$('new'), hint=$('hint');
+const COL=['#ff9d8a','#8fd0ff','#b9e07a','#e3b0ff','#ffb95c','#7fe0cf','#ffa8d2','#c9c4ff'];
+const HELP=matchMedia('(pointer:coarse)').matches?'To talk, tap the box, then tap the mic on your keyboard.':hint.textContent;
+hint.textContent=HELP;
+let db=null, dict=null, tasks=new Map(), items=new Map(), drafts={}, loaded=false, open=null, names=new Set(), toastT;
+const rows=new Map(), queue=new Map();
+
+const sorted=()=>[...tasks.values()].sort((a,b)=>(a.order||0)-(b.order||0));
+const who=t=>Array.isArray(t.who)?t.who.map(String):[];
+const color=n=>COL[[...names].indexOf(n)%COL.length]||COL[0];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const itemsOf=id=>[...items.values()].filter(x=>x.task===id).sort((a,b)=>(a.order||0)-(b.order||0));
+const isTime=v=>/^\d\d:\d\d$/.test(v||'');
+const clock=v=>{const [h,m]=v.split(':');return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+const span=t=>isTime(t.at)?clock(t.at)+(isTime(t.until)?' – '+clock(t.until):''):'';
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 6.5"/></svg>';
+const fit=a=>{a.style.height='auto';a.style.height=a.scrollHeight+'px'};
+
+function toast(msg,undo){
+  clearTimeout(toastT);$('toast').hidden=false;$('toast').firstChild.textContent=msg;
+  const b=$('toast').lastChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo&&undo()};
+  toastT=setTimeout(()=>$('toast').hidden=true,7000);
+}
+// One write at a time per task
+function send(id,fn){
+  const p=(queue.get(id)||Promise.resolve()).then(fn).catch(e=>{
+    console.error(e);toast('That didn’t save. Check your connection and try again.');reload();
+  });
+  queue.set(id,p);return p;
+}
+async function reload(){try{take(await db.collection('tasks').get());takeItems(await db.collection('items').get())}catch(e){console.error(e)}}
+function ready(){if(db&&loaded)return true;toast('Still connecting. Try again in a moment.');return false}
+function change(id,patch){
+  if(!ready()||!tasks.has(id))return render();
+  tasks.set(id,{...tasks.get(id),...patch});render();
+  send(id,()=>db.doc('tasks/'+id).update(patch));
+}
+function put(t){const {id,...data}=t;tasks.set(id,t);render();send(id,()=>db.doc('tasks/'+id).set(data))}
+function putItem(x){const {id,...data}=x;items.set(id,x);render();send('i/'+id,()=>db.doc('items/'+id).set(data))}
+function changeItem(id,patch){if(!ready()||!items.has(id))return;items.set(id,{...items.get(id),...patch});render();send('i/'+id,()=>db.doc('items/'+id).update(patch))}
+function dropItems(xs){xs.forEach(x=>{items.delete(x.id);send('i/'+x.id,()=>db.doc('items/'+x.id).delete())})}
+function add(text){
+  text=text.trim().replace(/[.。]+$/,'');if(!text)return false;if(!ready())return false;
+  text=text[0].toUpperCase()+text.slice(1);
+  put({id:crypto.randomUUID(),title:text.slice(0,200),who:[],done:false,order:Math.max(0,...sorted().map(t=>t.order||0))+1});
+  return text;
+}
+function remove(ts,msg){
+  if(!ready()||!ts.length)return;
+  const xs=ts.flatMap(t=>itemsOf(t.id));dropItems(xs);
+  ts.forEach(t=>{tasks.delete(t.id);send(t.id,()=>db.doc('tasks/'+t.id).delete())});
+  render();toast(msg,()=>{ts.forEach(put);xs.forEach(putItem)});
+}
+function toggle(id,name){const w=who(tasks.get(id));change(id,{who:w.includes(name)?w.filter(x=>x!==name):[...w,name]})}
+
+function make(id){
+  const li=el('li'),tick=el('button','tick'),title=el('textarea','title'),w=el('button','who'),panel=el('div','panel');
+  tick.innerHTML=TICK;
+  tick.onclick=()=>change(id,{done:!tasks.get(id).done});
+  title.rows=1;title.maxLength=200;title.id='t-'+id;title.setAttribute('aria-label','Task');
+  title.oninput=()=>fit(title);
+  title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();title.blur()}if(e.key==='Escape'){title.value=tasks.get(id).title;title.blur()}};
+  title.onblur=()=>{const v=title.value.trim(),t=tasks.get(id);if(t&&v&&v!==t.title)change(id,{title:v});else render()};
+  const when=el('button','when'),mainCell=el('div','main'),sub=el('div','items'),lines=el('div'),more=el('form','more'),mi=el('input'),mb=el('button','','Add');
+  w.onclick=when.onclick=()=>{open=open===id?null:id;render()};
+  mi.id='s-'+id;mi.placeholder='Add an item or step';mi.maxLength=200;mi.enterKeyHint='done';mi.autocapitalize='sentences';mi.autocomplete='off';mi.setAttribute('aria-label','Item or step');mi.value=drafts[mi.id]||'';
+  mi.oninput=keep;more.append(mi,mb);
+  more.onsubmit=e=>{e.preventDefault();const v=mi.value.trim();if(!v||!ready())return;mi.value='';keep();
+    putItem({id:crypto.randomUUID(),task:id,text:v,done:false,order:Math.max(0,...itemsOf(id).map(x=>x.order||0))+1})};
+  sub.append(lines,more);mainCell.append(title,when);
+  const fields={},set3=el('div','set3');
+  for(const [k,lab,type] of [['at','From','time'],['until','Until','time'],['place','Where','text']]){
+    const l=el('label','',lab),i=el('input');i.type=type;i.id=k+'-'+id;if(k==='place'){i.maxLength=80;i.placeholder='Store or room'}
+    let wait;const save=()=>{clearTimeout(wait);const t=tasks.get(id),v=i.value.trim();if(t&&v!==(t[k]||''))change(id,{[k]:v})};
+    i.onblur=save;i.onchange=()=>{clearTimeout(wait);wait=setTimeout(save,700)};
+    i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+    l.append(i);set3.append(l);fields[k]=i}
+  const chips=el('div','chips'),f=el('form'),inp=el('input'),ok=el('button','plain','Put on it'),del=el('button','del','Delete task');
+  inp.id='n-'+id;inp.placeholder='Someone else';inp.maxLength=40;inp.enterKeyHint='done';inp.autocapitalize='words';inp.autocomplete='off';inp.setAttribute('aria-label','Name');
+  f.append(inp,ok);
+  f.onsubmit=e=>{e.preventDefault();let n=inp.value.trim();if(!n||!ready())return;
+    n=[...names].find(x=>x.toLowerCase()===n.toLowerCase())||n;names.add(n);inp.value='';
+    if(!who(tasks.get(id)).includes(n))toggle(id,n)};
+  del.type='button';del.onclick=()=>remove([tasks.get(id)],'Task deleted.');
+  panel.append(chips,f,set3,del);li.append(tick,mainCell,w,sub,panel);
+  return {li,tick,title,w,panel,chips,when,lines,fields,itemEls:new Map()};
+}
+function render(){
+  const ts=sorted(),n=ts.filter(t=>t.done).length;
+  ts.forEach(t=>who(t).forEach(x=>names.add(x)));
+  for(const [id,r] of rows)if(!tasks.has(id)){r.li.remove();rows.delete(id)}
+  ts.forEach((t,i)=>{
+    let r=rows.get(t.id);if(!r)rows.set(t.id,r=make(t.id));
+    if(list.children[i]!==r.li)list.insertBefore(r.li,list.children[i]||null);
+    r.li.className=t.done?'done':'';
+    r.tick.setAttribute('aria-pressed',!!t.done);r.tick.setAttribute('aria-label','Done: '+t.title);
+    if(document.activeElement!==r.title&&r.title.value!==String(t.title))r.title.value=String(t.title);
+    fit(r.title);
+    const pill=x=>{const p=el('span','pill',x);p.style.setProperty('--c',color(x));return p};
+    r.w.replaceChildren(...(who(t).length?who(t).map(pill):[el('span','none','Who’s on it?')]));
+    r.w.setAttribute('aria-expanded',open===t.id);
+    r.panel.hidden=open!==t.id;
+    const tm=span(t),pl=t.place?String(t.place):'';
+    r.when.textContent=tm||pl?[tm,pl&&'at '+pl].filter(Boolean).join(' '):'Set time and place';
+    r.when.className='when'+(tm||pl?' set':'');r.when.setAttribute('aria-expanded',open===t.id);
+    for(const k in r.fields)if(document.activeElement!==r.fields[k]&&r.fields[k].value!==String(t[k]||''))r.fields[k].value=String(t[k]||'');
+    const xs=itemsOf(t.id);
+    for(const [k,e] of r.itemEls)if(!xs.some(x=>x.id===k)){e.remove();r.itemEls.delete(k)}
+    xs.forEach((x,k)=>{
+      let e=r.itemEls.get(x.id);
+      if(!e){e=el('div','item');const b=el('button','box'),s=el('span'),d=el('button','x','×');s.innerHTML=TICK;b.append(s);
+        b.onclick=()=>changeItem(x.id,{done:!items.get(x.id).done});
+        d.onclick=()=>{if(!ready())return;const o=items.get(x.id);dropItems([o]);render();toast('Item removed.',()=>putItem(o))};
+        e.append(b,el('p'),d);r.itemEls.set(x.id,e)}
+      if(r.lines.children[k]!==e)r.lines.insertBefore(e,r.lines.children[k]||null);
+      e.className='item'+(x.done?' got':'');e.children[1].textContent=String(x.text);
+      e.children[0].setAttribute('aria-pressed',!!x.done);e.children[0].setAttribute('aria-label','Done: '+x.text);e.children[2].setAttribute('aria-label','Remove '+x.text);
+    });
+    [...names].forEach((x,k)=>{
+      let c=r.chips.children[k];if(!c){c=el('button','chip');c.type='button';r.chips.append(c)}
+      c.textContent=x;c.style.setProperty('--c',color(x));c.setAttribute('aria-pressed',who(t).includes(x));c.onclick=()=>toggle(t.id,x);
+    });
+  });
+  where();
+  $('bar').innerHTML=ts.map((t,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+  $('count').textContent=ts.length?(n===ts.length?'All done!':`${n} of ${ts.length} done`):'';
+  $('clear').hidden=!n;
+  if(loaded){$('empty').hidden=!!ts.length;$('empty').textContent='Nothing on the list. Add the first thing above.'}
+}
+function where(){
+  const d=new Date(),now=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const ts=sorted().filter(t=>isTime(t.at)).sort((a,b)=>a.at.localeCompare(b.at));
+  $('where').querySelector('ol').replaceChildren(...ts.map(t=>{
+    const end=isTime(t.until)&&t.until>t.at?t.until:'',on=!t.done&&t.at<=now&&end&&now<end,past=t.done||(end&&now>=end);
+    const li=el('li',past?'past':''),what=el('span'),names=who(t).join(' and ')||'Nobody yet';
+    what.append(el('b','',names),t.place?' at '+t.place+(String(t.title).toLowerCase().includes(String(t.place).toLowerCase())?'':', '+t.title):': '+t.title);
+    if(t.done)what.append(el('em','','Done'));else if(on)what.append(el('em','','Now'));
+    li.append(el('span','',span(t)),what);return li}));
+  $('where').querySelector('p').hidden=!!ts.length;
+}
+function takeItems(snap){
+  if(!snap.docs.length&&snap.metadata?.fromCache)return;
+  items=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));render();
+}
+function take(snap){
+  if(!snap.docs.length&&snap.metadata?.fromCache)return;
+  loaded=true;tasks=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));render();
+}
+$('clear').onclick=()=>remove(sorted().filter(t=>t.done),'Finished tasks cleared.');
+$('add').onsubmit=e=>{e.preventDefault();if(add(box.value)){box.value='';keep()}};
+// Let go of a button after a mouse click so space is free for talking
+document.addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
+addEventListener('resize',()=>rows.forEach(r=>fit(r.title)));
+
+// Voice
+let state='idle',held=false,heard='',guess='';
+const idleHint=()=>dict?(matchMedia('(pointer:coarse)').matches?'Tap the red mic and say a task, or type it.':'Hold space and say a task, then let go. Or type it.'):HELP;
+function say(){
+  const on=state==='listening';document.body.classList.toggle('live',state!=='idle');
+  $('mic').setAttribute('aria-label',state==='idle'?'Speak a new task':'Finish speaking');
+  hint.textContent=state==='idle'?idleHint():on?((heard+guess).trim()||(held?'Listening. Let go of space when you’re done.':'Listening. Say one task.')):state==='starting'?'Starting the microphone…':'Got it…';
+}
+function talk(){heard=guess='';dict.start().catch(e=>{
+  if(e.code==='not_granted')toast('The microphone is turned off for this page. You can still type.');
+  else if(e.code==='unavailable'){dict=null;$('mic').hidden=true;say()}
+  else if(e.code!=='stopped'&&e.code!=='dismissed')toast('Couldn’t hear that. Try again, or type it.')})}
+const hush=()=>dict.stop().catch(()=>{});
+$('mic').onclick=()=>{held=false;state==='idle'?talk():hush()};
+addEventListener('keydown',e=>{
+  if(e.code!=='Space'||!dict)return;
+  const f=e.target.closest?.('input,textarea,button,a');
+  if(f&&!(f===box&&!box.value)&&!held)return;
+  e.preventDefault();if(e.repeat)return;
+  if(state==='idle'){held=true;talk()}else if(state==='listening')hush();
+});
+addEventListener('keyup',e=>{if(e.code==='Space'&&held){e.preventDefault();held=false;state==='listening'?hush():say()}});
+addEventListener('blur',()=>{if(held){held=false;if(state==='listening')hush()}});
+
+// Keep a half-typed task through a page update
+const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({add:box.value,subs:Object.fromEntries([...document.querySelectorAll('.more input')].filter(i=>i.value).map(i=>[i.id,i.value]))}));
+box.addEventListener('input',keep);
+hot?.ready?.(d=>{if(d?.add&&!box.value)box.value=d.add;Object.assign(drafts,d?.subs);for(const k in drafts)if($(k)&&!$(k).value)$(k).value=drafts[k]});
+
+const day=()=>{$('day').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
+day();setInterval(()=>{day();where()},60000);
+document.fonts?.ready.then(()=>rows.forEach(r=>fit(r.title)));
+
+(async()=>{
+  const slow=setTimeout(()=>{if(!loaded)$('empty').textContent='Still connecting. Check your internet connection.'},10000);
+  db=await window.claude?.use('db');
+  if(!db){clearTimeout(slow);$('empty').textContent='This link is missing its code. Open the full link you were sent.';return}
+  db.collection('people').onSnapshot(s=>{const a=s.docs.map(d=>d.data()).sort((x,y)=>(x.order||0)-(y.order||0)).map(x=>String(x.name));names=new Set([...a,...names]);render()},e=>console.error(e));
+  db.collection('items').onSnapshot(takeItems,e=>{console.error(e);toast('Items couldn’t load. Refresh the page to try again.')});
+  db.collection('tasks').onSnapshot(s=>{clearTimeout(slow);take(s)},e=>{console.error(e);if(!loaded)$('empty').textContent='The list couldn’t load. Refresh the page to try again.'});
+})();
+(async()=>{
+  dict=await window.claude?.use('dictation');if(!dict)return;
+  $('mic').hidden=false;
+  dict.onPartial(({text})=>{guess=text;say()});
+  dict.onFinal(({text})=>{heard+=text;guess='';say()});
+  dict.onState(s=>{state=s.state;if(state==='idle'){held=false;const got=heard;heard=guess='';if(got.trim()){const a=add(got);if(a)toast('Added “'+a+'”');else box.value=got.trim()}}say()});
+  say();
+})();
+}
+</script>
+</body>
+</html>
