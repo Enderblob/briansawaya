@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffd02e">
 <meta name="apple-mobile-web-app-title" content="Family list">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<meta name="claude:search" content="A shared family to-do list for today. A timeline at the top shows who is where at what time. Each row is a chore or errand with a big tick circle, the names of whoever is doing it, its time and place, and a small list of things to get or steps. People tick things off, put their name on a task, and add new ones by typing or by holding space and speaking; changes appear live for everyone. Bright yellow page with large rows. Also known as a chore chart, family checklist or errand board.">
+<meta name="claude:search" content="A shared family to-do list for today. A live panel at the top shows what is happening now and what is next, with a countdown. Tasks run in time order for today and tomorrow. Each row is a chore or errand with a big tick circle, the names of whoever is doing it, its time and place, and a small list of things to get or steps. People tick things off, put their name on a task, and add new ones by typing or by holding space and speaking; changes appear live for everyone. Bright yellow page with large rows. Also known as a chore chart, family checklist or errand board.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd02e,#2a2208);--ink:light-dark(#231a05,#fff3cc);--row:light-dark(#fff,#3b3110);--soft:light-dark(#6b5a26,#d6c68f);--line:light-dark(#231a05,#8d7b3d);--hot:light-dark(#d02c12,#ff8066);--onhot:light-dark(#fff,#2a0b04)}
@@ -59,17 +59,35 @@ li{background:var(--row);border-radius:20px;padding:12px;display:grid;grid-templ
 #empty{font-size:20px;padding:28px 4px;margin:0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 18px;display:flex;gap:14px;align-items:center;min-height:52px;z-index:2}
 #toast button{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline}
-#where{background:var(--ink);color:var(--bg);border-radius:20px;padding:16px 18px;margin:0 0 20px}
-#where h2{margin:0 0 6px;font-size:22px;line-height:1.2}#where p{margin:0}
-#where ol{list-style:none;margin:0;padding:0}
-#where li{all:unset;display:grid;grid-template-columns:150px minmax(0,1fr);gap:2px 14px;padding:8px 0;align-items:baseline;font-size:18px}
-#where b{font-weight:800}#where .past{opacity:.6}
-#where em{font-style:normal;background:var(--hot);color:var(--onhot);border-radius:99px;padding:2px 10px;margin-left:8px;font-size:15px;font-weight:700}
+#now{background:var(--ink);color:var(--bg);border-radius:20px;padding:18px;margin:16px 0;display:grid;gap:16px}
+#now section{display:grid;gap:10px}#now section+section{border-top:2px solid var(--soft);padding-top:14px}
+#now .jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+#now .jobs.two .job{grid-template-columns:minmax(0,1fr);align-content:start;border:2px solid var(--soft);border-radius:16px;padding:12px}
+#now .jobs.two .job button,#now .jobs.two .left{grid-column:1;grid-row:auto;justify-self:start;margin-top:6px}#now .jobs.two .job button{order:3}#now .jobs.two .run{order:2}#now .jobs.two .cur b{font-size:24px}
+#now .tick-down{font-size:clamp(40px,11vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#now h2{margin:0;font-size:18px;line-height:1.2}
+#now .job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center}
+#now .job b{font-size:22px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+#now .cur b{font-size:clamp(28px,6vw,40px);font-weight:800}
+#now p{margin:0}#now .job p{grid-column:1}
+#now .left{font-weight:700;font-size:20px;text-align:right}
+#now .job button{grid-column:2;grid-row:1/span 2;border:0;border-radius:16px;min-height:52px;padding:0 20px;background:var(--hot);color:var(--onhot);font-weight:700}
+#now .run{grid-column:1/-1;height:8px;border-radius:4px;background:var(--soft);margin-top:8px;overflow:hidden}#now .run i{display:block;height:100%;background:var(--hot)}
+#days{display:flex;gap:8px;margin:0 0 10px}
+#days button{flex:1;border:2px solid var(--line);border-radius:14px;background:none;font-weight:700;font-size:18px;min-height:48px}
+#days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#list .head{all:unset;display:block;font-size:20px;font-weight:800;padding:12px 4px 0}
+#list .pair{all:unset;display:block}.pair ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:stretch}
+.pair li{grid-template-columns:52px minmax(0,1fr);align-content:start}.pair .who{grid-column:1/-1;justify-content:start;max-width:none}.pair .items{grid-column:1/-1}
+.tag{color:var(--soft);font-weight:500;margin-left:8px}.tag{display:inline-block}.late .tag,.on .tag{color:var(--hot);font-weight:700}
+li.on{outline:3px solid var(--hot)}
+#at{flex:none;display:flex;align-items:center;gap:8px;height:56px;padding:0 12px;border:2px solid var(--line);border-radius:16px;background:var(--row)}
+#at input{border:0;background:none;width:112px;height:44px;padding:0}
 #filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 #filter button{border:2px solid var(--line);border-radius:99px;background:none;padding:0 14px;font-weight:700}
 #filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .main{display:grid}
-.when{justify-self:start;border:0;background:none;padding:0 6px;min-height:32px;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px}
+.when{justify-self:start;border:0;background:none;padding:0 6px;min-height:32px;font-size:18px;color:var(--soft);text-align:left;text-decoration:underline;text-underline-offset:3px}
 .when.set{color:var(--ink);font-weight:700;text-decoration:none}
 .items{grid-column:2/-1;display:grid;gap:2px}
 .item{display:flex;align-items:center;gap:8px}
@@ -83,7 +101,7 @@ li{background:var(--row);border-radius:20px;padding:12px;display:grid;grid-templ
 .more button{border:0;background:none;font-weight:700;padding:0 12px}
 .panel label{display:grid;gap:2px;flex:1 1 130px;font-size:15px}.panel label:last-of-type{flex-grow:2}
 .panel .set3{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
-@media(max-width:560px){li{grid-template-columns:52px minmax(0,1fr)}.who{grid-column:2;justify-content:start;max-width:none}.items{grid-column:1/-1}.when{min-height:44px}.panel form{flex-basis:100%}.who{padding:0 4px;min-height:48px}.pill,.none{padding:8px 18px}.item p{font-size:19px}.del{min-height:48px}main{padding-bottom:140px}#where li{grid-template-columns:1fr}#add button{padding:0 16px}}
+@media(max-width:560px){.pair li .main{grid-column:1/-1;grid-row:1}.pair li .tick{grid-column:1/-1;grid-row:2}.pair .title{font-size:20px}.pair .when .tag{margin-left:0;display:block}.pair .more button{padding:0 4px}li{grid-template-columns:52px minmax(0,1fr)}.who{grid-column:2;justify-content:start;max-width:none}.items{grid-column:1/-1}.when{min-height:44px}.panel form{flex-basis:100%}.who{padding:0 4px;min-height:48px}.pill,.none{padding:8px 18px}.item p{font-size:19px}.del{min-height:48px}main{padding-bottom:140px}#add{flex-wrap:wrap}#new{flex:1 1 100%}#at{flex:1}#add button{padding:0 20px}}
 </style>
 </head>
 <body>
@@ -150,15 +168,17 @@ window.claude={use:async n=>n==='db'?(code?db:null):n==='dictation'?speech():nul
 </script>
 <main>
 <header><h1 id="day">Today</h1><p id="count" aria-live="polite"></p></header>
+<div id="now" hidden></div>
+<div id="days" role="group" aria-label="Day"></div>
 <div id="bar" aria-hidden="true"></div>
 <form id="add">
-<input id="new" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="200" aria-label="New task" placeholder="Add something to do">
+<input id="new" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="200" aria-label="New task" placeholder="Church at 10 am">
+<label id="at">Time<input type="time" id="newat"></label>
 <button type="button" id="mic" aria-label="Speak a new task" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3"/></svg></button>
 <button>Add</button>
 </form>
 <p id="hint" aria-live="polite">Tap the circle when it’s done. Tap the name to change who’s on it, when and where.</p>
 <p id="empty">Loading the list…</p>
-<section id="where"><h2>Who’s where</h2><ol></ol><p>Set a time on a task and it shows up here.</p></section>
 <div id="filter" role="group" aria-label="Show tasks for"></div>
 <ul id="list"></ul>
 <button id="clear" hidden>Clear finished tasks</button>
@@ -176,7 +196,57 @@ const rows=new Map(), queue=new Map();
 let show='';try{show=localStorage.familyShow||''}catch{}
 const NONE='?none';
 const fits=t=>!show||(show===NONE?!who(t).length:who(t).includes(show));
-const sorted=()=>[...tasks.values()].sort((a,b)=>(a.order||0)-(b.order||0));
+// The day lives in front of the order number (20261225 00001), because the database only accepts the fields it knows.
+// No day, or a day gone by, counts as today.
+const dated=t=>{const n=Math.floor((t.order||0)/1e5);if(n<20200101)return '';const k=String(n);return k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6)};
+const place5=t=>(t.order||0)%1e5;
+const stamp=(n,o)=>+key(n).replaceAll('-','')*1e5+o;
+let view=0,picked=false,pin=null;
+const key=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayOf=t=>dated(t)>key(0)?1:0;
+const dayName=n=>key(n).endsWith('-12-25')?'Christmas Day':n?'Tomorrow':'Today';
+const mins=v=>+v.slice(0,2)*60+ +v.slice(3);
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const dur=m=>m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':'');
+// The open task keeps its place while its time is being changed
+const slot=t=>{const at=pin&&pin.id===t.id?pin.at:t.at;return t.done?2:isTime(at)?0:1};
+const slotAt=t=>{const at=pin&&pin.id===t.id?pin.at:t.at;return isTime(at)?at:'99'};
+const sorted=()=>[...tasks.values()].sort((a,b)=>slot(a)-slot(b)||slotAt(a).localeCompare(slotAt(b))||place5(a)-place5(b));
+function flip(id){open=open===id?null:id;pin=open?{id,at:tasks.get(id).at}:null;render()}
+// When a task ends: its own end time, or when the same people start their next one
+function endOf(t){
+  if(isTime(t.until)&&t.until>t.at)return mins(t.until);
+  const w=who(t),n=[...tasks.values()].filter(x=>x!==t&&!x.done&&dayOf(x)===dayOf(t)&&isTime(x.at)&&x.at>t.at&&(w.length?who(x).some(p=>w.includes(p)):!who(x).length)).map(x=>mins(x.at));
+  return n.length?Math.min(...n):null;
+}
+function stateOf(t){
+  if(t.done)return 'done';if(!isTime(t.at))return 'any';if(dayOf(t))return 'next';
+  if(dated(t)&&dated(t)<key(0))return 'late';
+  const m=nowMin(),e=endOf(t);return m<mins(t.at)?'next':e!==null&&m>=e?'late':'on';
+}
+function tagOf(t){
+  const s=stateOf(t),m=nowMin();if(s==='on'){const e=endOf(t);return e===null?'Now':'Now, '+dur(e-m)+' left'}
+  if(s==='late')return 'Late';return s==='next'&&!dayOf(t)?'in '+dur(mins(t.at)-m):'';
+}
+// Pull a time and day out of what was typed or said: "church at 10 am", "nap from 2 to 3 pm"
+function parse(text){
+  let s=' '+text.replace(/\b([ap])\.\s?m\b\.?/gi,'$1m')+' ',at='',until='',day=null,x;
+  const hm=(h,m,ap)=>{h=+h;m=+(m||0);if(h>23||m>59||(ap&&(h>12||!h)))return '';if(ap)h=h%12+(/p/i.test(ap)?12:0);else if(h<8&&h>0)h+=12;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+  const T='(\\d{1,2})(?::(\\d\\d))?',re=q=>new RegExp(q,'i'),drop=()=>s=s.replace(x[0],' ');
+  if(x=s.match(re('\\s(?:from |at )?'+T+'\\s*(am|pm)?\\s*(?:to|until|till|-|–)\\s*'+T+'\\s*(am|pm)\\b'))){
+    until=hm(x[4],x[5],x[6]);at=hm(x[1],x[2],x[3]||x[6]);if(!x[3]&&at>=until)at=hm(x[1],x[2],'am');
+    if(at&&until&&at<until)drop();else at=until='';
+  }
+  if(!at&&!/\s(until|till)\s/i.test(s)){
+    if(x=s.match(re('\\s(?:at |by |from |@ ?)?'+T+'\\s*(am|pm)\\b')))at=hm(x[1],x[2],x[3]);
+    else if(x=s.match(/\s(?:at |by )(noon|midday)\b/i))at='12:00';
+    else if(x=s.match(re('\\sat (\\d{1,2}):(\\d\\d)\\b'))||s.match(/\sat (\d{1,2})()(?= *$| today| tomorrow)/i))at=hm(x[1],x[2]);
+    if(at)drop();
+  }
+  if(x=s.match(/^\s*(today|tomorrow)\b(?!['’])|\s(today|tomorrow)\s*$/i)){day=/tom/i.test(x[0])?1:0;drop()}
+  s=s.replace(/\s+/g,' ').trim().replace(/^[,.]\s*|[,\s]+$/g,'');
+  return s?{text:s,at,until,day}:{text:text.trim(),at:'',until:'',day:null};
+}
 const who=t=>Array.isArray(t.who)?t.who.map(String):[];
 const color=n=>COL[[...names].indexOf(n)%COL.length]||COL[0];
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
@@ -212,8 +282,10 @@ function changeItem(id,patch){if(!ready()||!items.has(id))return;items.set(id,{.
 function dropItems(xs){xs.forEach(x=>{items.delete(x.id);send('i/'+x.id,()=>db.doc('items/'+x.id).delete())})}
 function add(text){
   text=text.trim().replace(/[.。]+$/,'');if(!text)return false;if(!ready())return false;
-  text=text[0].toUpperCase()+text.slice(1);
-  put({id:crypto.randomUUID(),title:text.slice(0,200),who:show&&show!==NONE?[show]:[],done:false,order:Math.max(0,...sorted().map(t=>t.order||0))+1});
+  const q=parse(text);text=q.text[0].toUpperCase()+q.text.slice(1);
+  const at=$('newat').value||q.at,d=q.day??view;$('newat').value='';
+  put({id:crypto.randomUUID(),title:text.slice(0,200),who:show&&show!==NONE?[show]:[],done:false,...(at?{at}:{}),...(q.until>at?{until:q.until}:{}),order:stamp(d,Math.max(0,...sorted().map(place5))+1)});
+  toast('Added “'+text+'”'+(at?' at '+clock(at):'')+(d!==view?' for '+dayName(d):'')+'.');
   return text;
 }
 function remove(ts,msg){
@@ -227,18 +299,18 @@ function toggle(id,name){const w=who(tasks.get(id));change(id,{who:w.includes(na
 function make(id){
   const li=el('li'),tick=el('button','tick'),title=el('textarea','title'),w=el('button','who'),panel=el('div','panel');
   tick.innerHTML=TICK;
-  tick.onclick=()=>change(id,{done:!tasks.get(id).done});
+  tick.onclick=()=>{if(open===id)open=pin=null;change(id,{done:!tasks.get(id).done})};
   title.rows=1;title.maxLength=200;title.id='t-'+id;title.setAttribute('aria-label','Task');
   title.oninput=()=>fit(title);
   title.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();title.blur()}if(e.key==='Escape'){title.value=tasks.get(id).title;title.blur()}};
   title.onblur=()=>{const v=title.value.trim(),t=tasks.get(id);if(t&&v&&v!==t.title)change(id,{title:v});else render()};
   const when=el('button','when'),mainCell=el('div','main'),sub=el('div','items'),lines=el('div'),more=el('form','more'),mi=el('input'),mb=el('button','','Add');
-  w.onclick=when.onclick=()=>{open=open===id?null:id;render()};
+  w.onclick=when.onclick=()=>flip(id);
   mi.id='s-'+id;mi.placeholder='Add an item or step';mi.maxLength=200;mi.enterKeyHint='done';mi.autocapitalize='sentences';mi.autocomplete='off';mi.setAttribute('aria-label','Item or step');mi.value=drafts[mi.id]||'';
   mi.oninput=keep;more.append(mi,mb);
   more.onsubmit=e=>{e.preventDefault();const v=mi.value.trim();if(!v||!ready())return;mi.value='';keep();
     putItem({id:crypto.randomUUID(),task:id,text:v,done:false,order:Math.max(0,...itemsOf(id).map(x=>x.order||0))+1})};
-  sub.append(lines,more);mainCell.append(title,when);
+  sub.append(lines,more);mainCell.append(when,title);
   const fields={},set3=el('div','set3');
   for(const [k,lab,type] of [['at','From','time'],['until','Until','time'],['place','Where','text']]){
     const l=el('label','',lab),i=el('input');i.type=type;i.id=k+'-'+id;if(k==='place'){i.maxLength=80;i.placeholder='Store or room'}
@@ -246,26 +318,40 @@ function make(id){
     i.onblur=save;i.onchange=()=>{clearTimeout(wait);wait=setTimeout(save,700)};
     i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
     l.append(i);set3.append(l);fields[k]=i}
-  const chips=el('div','chips'),f=el('form'),inp=el('input'),ok=el('button','plain','Put on it'),del=el('button','del','Delete task');
+  const chips=el('div','chips'),f=el('form'),inp=el('input'),ok=el('button','plain','Put on it'),del=el('button','del','Delete task'),move=el('button','chip');
+  move.type='button';move.onclick=()=>{const d=dayOf(tasks.get(id))?0:1;open=pin=null;change(id,{order:stamp(d,place5(tasks.get(id)))});toast('Moved to '+dayName(d)+'.')};
   inp.id='n-'+id;inp.placeholder='Someone else';inp.maxLength=40;inp.enterKeyHint='done';inp.autocapitalize='words';inp.autocomplete='off';inp.setAttribute('aria-label','Name');
   f.append(inp,ok);
   f.onsubmit=e=>{e.preventDefault();let n=inp.value.trim();if(!n||!ready())return;
     n=[...names].find(x=>x.toLowerCase()===n.toLowerCase())||n;names.add(n);inp.value='';
     if(!who(tasks.get(id)).includes(n))toggle(id,n)};
   del.type='button';del.onclick=()=>remove([tasks.get(id)],'Task deleted.');
-  panel.append(chips,f,set3,del);li.append(tick,mainCell,w,sub,panel);
-  return {li,tick,title,w,panel,chips,when,lines,fields,itemEls:new Map()};
+  panel.append(chips,f,set3,move,del);li.append(tick,mainCell,w,sub,panel);
+  return {li,tick,title,w,panel,chips,when,lines,fields,move,itemEls:new Map()};
 }
+const pairs=new Map();
+const heads=['By time','Any time','Done'].map(x=>el('li','head',x));
 function render(){
   const all=sorted();all.forEach(t=>who(t).forEach(x=>names.add(x)));
-  filters(all);
+  if(!picked&&loaded)view=!all.some(t=>!dayOf(t)&&!t.done)&&all.some(t=>dayOf(t))?1:0;
+  const mine=all.filter(t=>dayOf(t)===view);
+  days(all);filters(mine);
   // Keep the task being edited on screen even if it no longer matches
-  const ts=all.filter(t=>fits(t)||t.id===open),n=ts.filter(t=>t.done).length,seen=new Set(ts.map(t=>t.id));
+  const ts=mine.filter(t=>fits(t)||t.id===open),n=ts.filter(t=>t.done).length,seen=new Set(ts.map(t=>t.id));
   for(const [id,r] of rows)if(!seen.has(id)){r.li.remove();rows.delete(id)}
-  ts.forEach((t,i)=>{
+  let i=-1,last=null;const used=new Map();
+  const place=e=>{i++;if(list.children[i]!==e)list.insertBefore(e,list.children[i]||null)};
+  heads.forEach((h,k)=>{if(!ts.some(t=>slot(t)===k))h.remove()});
+  ts.forEach(t=>{
+    const g=slot(t);if(g!==last){last=g;place(heads[g])}
     let r=rows.get(t.id);if(!r)rows.set(t.id,r=make(t.id));
-    if(list.children[i]!==r.li)list.insertBefore(r.li,list.children[i]||null);
-    r.li.className=t.done?'done':'';
+    const mates=g?1:ts.filter(x=>slot(x)===0&&slotAt(x)===slotAt(t)).length;
+    if(g===0&&mates>1){
+      const k=slotAt(t);let b=pairs.get(k);if(!b){b=el('li','pair');b.append(el('ul'));pairs.set(k,b)}
+      const u=b.firstChild;if(used.get(k)===undefined){used.set(k,0);place(b)}
+      const j=used.get(k);used.set(k,j+1);if(u.children[j]!==r.li)u.insertBefore(r.li,u.children[j]||null);
+    }else place(r.li);
+    const st=stateOf(t);r.li.className=st;
     r.tick.setAttribute('aria-pressed',!!t.done);r.tick.setAttribute('aria-label','Done: '+t.title);
     if(document.activeElement!==r.title&&r.title.value!==String(t.title))r.title.value=String(t.title);
     fit(r.title);
@@ -275,6 +361,8 @@ function render(){
     r.panel.hidden=open!==t.id;
     const tm=span(t),pl=t.place?String(t.place):'';
     r.when.textContent=tm||pl?[tm,pl&&'at '+pl].filter(Boolean).join(' '):'Set time and place';
+    const tg=tagOf(t);if(tg)r.when.append(el('span','tag',tg));
+    r.move.textContent='Move to '+dayName(dayOf(t)?0:1);
     r.when.className='when'+(tm||pl?' set':'');r.when.setAttribute('aria-expanded',open===t.id);
     for(const k in r.fields)if(document.activeElement!==r.fields[k]&&r.fields[k].value!==String(t[k]||''))r.fields[k].value=String(t[k]||'');
     const xs=itemsOf(t.id);
@@ -294,11 +382,12 @@ function render(){
       c.textContent=x;c.style.setProperty('--c',color(x));c.setAttribute('aria-pressed',who(t).includes(x));c.onclick=()=>toggle(t.id,x);
     });
   });
-  where();
+  for(const [k,b] of pairs)if(!used.has(k)){b.remove();pairs.delete(k)}
+  now(mine.filter(fits));
   $('bar').innerHTML=ts.map((t,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
   $('count').textContent=ts.length?(n===ts.length?'All done!':`${n} of ${ts.length} done`):'';
   $('clear').hidden=!n;
-  if(loaded){$('empty').hidden=!!ts.length;$('empty').textContent=!all.length?'Nothing on the list. Add the first thing above.':show===NONE?'Every task is taken.':'Nothing here for '+show+'.'}
+  if(loaded){$('empty').hidden=!!ts.length;$('empty').textContent=!mine.length?'Nothing on the list for '+dayName(view)+'. Add the first thing above.':show===NONE?'Every task is taken.':'Nothing here for '+show+'.'}
 }
 function filters(all){
   const box=$('filter'),left=f=>all.filter(t=>!t.done&&f(t)).length;
@@ -307,20 +396,50 @@ function filters(all){
   opts.forEach(([v,lab,c],i)=>{
     let b=box.children[i];if(!b){b=el('button');b.type='button';box.append(b)}
     b.textContent=lab+' '+c;b.setAttribute('aria-pressed',show===v);b.setAttribute('aria-label',lab+', '+c+' left to do');
-    b.onclick=()=>{show=v;open=null;try{localStorage.familyShow=v}catch{}render()};
+    b.onclick=()=>{show=v;open=pin=null;try{localStorage.familyShow=v}catch{}render()};
   });
   while(box.children.length>opts.length)box.lastChild.remove();
 }
-function where(){
-  const d=new Date(),now=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-  const ts=sorted().filter(t=>isTime(t.at)).sort((a,b)=>a.at.localeCompare(b.at));
-  $('where').querySelector('ol').replaceChildren(...ts.map(t=>{
-    const end=isTime(t.until)&&t.until>t.at?t.until:'',on=!t.done&&t.at<=now&&end&&now<end,past=t.done||(end&&now>=end);
-    const li=el('li',past?'past':''),what=el('span'),names=who(t).join(' and ')||'Nobody yet';
-    what.append(el('b','',names),t.place?' at '+t.place+(String(t.title).toLowerCase().includes(String(t.place).toLowerCase())?'':', '+t.title):': '+t.title);
-    if(t.done)what.append(el('em','','Done'));else if(on)what.append(el('em','','Now'));
-    li.append(el('span','',span(t)),what);return li}));
-  $('where').querySelector('p').hidden=!!ts.length;
+function days(all){
+  [0,1].forEach(n=>{
+    let b=$('days').children[n];if(!b){b=el('button');b.type='button';$('days').append(b)}
+    const c=all.filter(t=>dayOf(t)===n&&!t.done).length;
+    b.textContent=dayName(n)+' '+c;b.setAttribute('aria-pressed',view===n);b.setAttribute('aria-label',dayName(n)+', '+c+' left to do');
+    b.onclick=()=>{view=n;picked=true;open=pin=null;render()};
+  });
+  const d=new Date();d.setDate(d.getDate()+view);
+  $('day').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+}
+// What to do now and what comes next, for whoever is picked in the filter
+let sig='',due=0;
+function tickDown(){
+  const e=document.querySelector('.tick-down');if(!e||!due)return;
+  const n=Math.max(0,Math.ceil((due-Date.now())/1000)),h=Math.floor(n/3600),p=x=>String(x).padStart(2,'0');
+  e.textContent=(h?h+':'+p(Math.floor(n/60)%60):Math.floor(n/60))+':'+p(n%60);
+}
+function now(ts){
+  const by=s=>ts.filter(t=>stateOf(t)===s),on=by('on'),late=by('late'),soon=by('next'),any=by('any');
+  const cur=on.length?on:late.slice(0,1),next=soon.length?soon.filter(t=>t.at===soon[0].at):any.slice(0,1);
+  const m=nowMin(),s=JSON.stringify([m,view,late.length,ts.length,...cur,'|',...next]);if(s===sig)return;sig=s;due=0;
+  const job=(t,big)=>{
+    const j=el('div','job'+(big?' cur':'')),b=el('button','','Done');b.type='button';
+    b.onclick=()=>{if(open===t.id)open=pin=null;change(t.id,{done:true});toast('Done: '+t.title,()=>change(t.id,{done:false}))};b.setAttribute('aria-label','Done: '+t.title);
+    j.append(el('b','',t.title),big?b:el('span','left',isTime(t.at)?clock(t.at):'Any time'),
+      el('p','',[who(t).join(' and ')||'Nobody yet',t.place&&'at '+t.place,big&&span(t),big&&tagOf(t).replace(/^Now(, )?/,'')].filter(Boolean).join(', ')));
+    const e=big&&stateOf(t)==='on'?endOf(t):null;
+    if(e!==null&&big){const r=el('div','run'),i=el('i');i.style.width=Math.round((m-mins(t.at))/(e-mins(t.at))*100)+'%';r.append(i);j.append(r)}
+    return j};
+  const part=(h,xs,big)=>{const c=el('section');c.append(el('h2','',h),(()=>{const d=el('div','jobs'+(xs.length>1?' two':''));d.append(...xs.map(t=>job(t,big)));return d})());return c};
+  const out=[];
+  if(cur.length)out.push(part(on.length?'Now':'Running late, do this first',cur,true));
+  if(next.length){
+    const c=part(view?'First up':'Next',next,false);
+    if(isTime(next[0].at)){const d=el('div','tick-down');d.setAttribute('role','timer');c.firstChild.after(d);const w=new Date();w.setDate(w.getDate()+view);w.setHours(0,mins(next[0].at),0,0);due=+w}
+    out.push(c)}
+  const more=late.length-(on.length?0:1);
+  if(more>0)out.push(el('p','',more+(on.length?'':' more')+' running late, marked in the list below.'));
+  if(!out.length&&ts.length)out.push(el('h2','','All done!'));
+  $('now').replaceChildren(...out);$('now').hidden=!out.length;tickDown();
 }
 function takeItems(snap){
   if(!snap.docs.length&&snap.metadata?.fromCache)return;
@@ -330,7 +449,7 @@ function take(snap){
   if(!snap.docs.length&&snap.metadata?.fromCache)return;
   loaded=true;tasks=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));render();
 }
-$('clear').onclick=()=>remove(sorted().filter(t=>t.done&&fits(t)),'Finished tasks cleared.');
+$('clear').onclick=()=>remove(sorted().filter(t=>t.done&&dayOf(t)===view&&fits(t)),'Finished tasks cleared.');
 $('add').onsubmit=e=>{e.preventDefault();if(add(box.value)){box.value='';keep()}};
 // Let go of a button after a mouse click so space is free for talking
 document.addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
@@ -365,8 +484,11 @@ const hot=window.claude?.hot,keep=()=>hot?.snapshot?.(()=>({add:box.value,subs:O
 box.addEventListener('input',keep);
 hot?.ready?.(d=>{if(d?.add&&!box.value)box.value=d.add;Object.assign(drafts,d?.subs);for(const k in drafts)if($(k)&&!$(k).value)$(k).value=drafts[k]});
 
-const day=()=>{$('day').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})};
-day();setInterval(()=>{day();where()},60000);
+let minute='';
+setInterval(()=>{tickDown();const k=key(0)+nowMin();if(k===minute)return;
+  if(minute&&!minute.startsWith(key(0))){view=0;picked=false}
+  minute=k;render()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 document.fonts?.ready.then(()=>rows.forEach(r=>fit(r.title)));
 
 (async()=>{
@@ -382,7 +504,7 @@ document.fonts?.ready.then(()=>rows.forEach(r=>fit(r.title)));
   $('mic').hidden=false;
   dict.onPartial(({text})=>{guess=text;say()});
   dict.onFinal(({text})=>{heard+=text;guess='';say()});
-  dict.onState(s=>{state=s.state;if(state==='idle'){held=false;const got=heard;heard=guess='';if(got.trim()){const a=add(got);if(a)toast('Added “'+a+'”');else box.value=got.trim()}}say()});
+  dict.onState(s=>{state=s.state;if(state==='idle'){held=false;const got=heard;heard=guess='';if(got.trim()){if(!add(got))box.value=got.trim()}}say()});
   say();
 })();
 }
